@@ -9,6 +9,7 @@ const { MongoMemoryServer } = require("mongodb-memory-server-core");
 const Project = require("../models/Project");
 const Task = require("../models/Task");
 const User = require("../models/User");
+const { seedDemo } = require("../scripts/seed");
 
 process.env.JWT_SECRET = "test-secret";
 
@@ -16,6 +17,7 @@ const app = express();
 app.use(express.json());
 app.use("/api/projects", require("../routes/analyticsRoutes"));
 app.use("/api/tasks", require("../routes/taskRoutes").taskRouter);
+app.use("/api/users", require("../routes/userRoutes"));
 
 const DAY = 24 * 60 * 60 * 1000;
 const auth = (user) => `Bearer ${jwt.sign({ id: user._id }, process.env.JWT_SECRET)}`;
@@ -166,4 +168,25 @@ test("moving a task to done records the completer; moving it back clears it", as
   const reopened = await move("inprogress", owner);
   expect(reopened.body.completedBy).toBeNull();
   expect(reopened.body.completedAt).toBeNull();
+});
+
+test("user projects include that user's contribution", async () => {
+  await addTask({ status: "done", completedBy: member._id, completedAt: new Date() });
+  await addTask({ status: "done", completedBy: owner._id, completedAt: new Date() });
+  const { body } = await request(app).get(`/api/users/${member._id}/projects`);
+  expect(body[0].contribution).toEqual({ created: 0, completed: 1, teamCompleted: 2 });
+  expect((await request(app).get("/api/users/nope/projects")).status).toBe(400);
+});
+
+test("demo seed is repeatable and leaves other data alone", async () => {
+  await addTask({});
+  const first = await seedDemo();
+  const second = await seedDemo();
+  expect(second.project._id).toEqual(first.project._id);
+  expect(await User.countDocuments()).toBe(4 + 3);
+  expect(await Task.countDocuments()).toBe(1 + 10);
+
+  const { body } = await analytics(second.project._id, second.users.owner);
+  expect(body.summary.completionRate).toBe(70);
+  expect(body.velocity.averagePerWeek).toBeGreaterThan(0);
 });

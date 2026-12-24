@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import WakeNotice from "./components/WakeNotice";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -33,6 +34,7 @@ function App() {
         <Route path="/manage-applications" element={<ManageApplications />} />
         <Route path="/users/:userId" element={<UserProfile />} />
       </Routes>
+      <WakeNotice />
     </BrowserRouter>
   );
 }

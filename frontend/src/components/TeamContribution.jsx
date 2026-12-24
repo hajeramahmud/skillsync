@@ -22,6 +22,9 @@ function TeamContribution({ projects = [], userId }) {
           const isOwner =
             project.owner?._id?.toString() === userId?.toString();
 
+          const { created = 0, completed = 0, teamCompleted = 0 } =
+            project.contribution || {};
+
           return (
             <div key={project._id} style={styles.project}>
               <h4 style={styles.projectTitle}>
@@ -31,6 +34,12 @@ function TeamContribution({ projects = [], userId }) {
               <span style={styles.role}>
                 {isOwner ? "Project Owner" : "Team Member"}
               </span>
+
+              <p style={styles.contribution}>
+                {created === 0 && completed === 0
+                  ? "No task activity yet"
+                  : `Completed ${completed} of the team's ${teamCompleted} finished tasks · Created ${created}`}
+              </p>
 
               {project.description && (
                 <p style={styles.description}>
@@ -97,6 +106,12 @@ const styles = {
     color: colors.accentHover,
     fontSize: "12px",
     fontWeight: "600",
+  },
+
+  contribution: {
+    color: colors.text,
+    fontSize: "13px",
+    margin: "10px 0 0",
   },
 
   description: {

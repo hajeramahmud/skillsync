@@ -1,6 +1,14 @@
-## SkillSync
+# SkillSync
 
-A Skill-Based Team Formation and Collaboration Platform for Students
+**A Skill-Based Team Formation and Collaboration Platform for Students**
+
+| | |
+|---|---|
+| **Course** | Web Programming Lab |
+| **University** | Metropolitan University |
+| **Team** | Hajera, Jarin Tahsin Trina, Afroz256 |
+| **Live website** | https://skillsync-skill-sync2.vercel.app |
+| **Source code** | https://github.com/hajeramahmud/skillsync |
 
 ---
 
@@ -22,7 +30,6 @@ SkillSync brings team formation, project collaboration, task management, notific
 - Add and showcase skills
 - Add a profile picture
 - Update personal information and bio
-- View recent activities
 
 ## Team Formation
 
@@ -48,8 +55,7 @@ SkillSync brings team formation, project collaboration, task management, notific
 ## Task Management
 
 - Create and manage project tasks
-- Assign tasks to team members
-- Track project-related activities
+- Move tasks between To Do, In Progress and Done
 
 ##  Notifications
 
@@ -63,8 +69,18 @@ SkillSync brings team formation, project collaboration, task management, notific
 
 ##  Team Contribution
 
-- Display team members' contributions
-- Track participation within projects
+- See each member's completed and created tasks on their profile
+- Compare contributions across the team on the project page
+
+## Project Analytics
+
+Project owners and members see an analytics section below the task board:
+
+- **Completion rate:** finished tasks as a share of all tasks
+- **Task velocity:** average tasks finished per week, over the last 8 weeks or the project's lifetime if shorter
+- **Contribution per member:** tasks completed and tasks created
+
+A task is credited to the member who moves it to Done. Tasks finished before this feature existed count towards the completion rate and velocity, but are not credited to anyone.
 
 ---
 
@@ -79,7 +95,7 @@ Students can:
 - Explore available projects
 - Apply to join projects
 - Join project teams
-- Complete assigned tasks
+- Create and complete project tasks
 - View notifications
 - Receive skill endorsements
 
@@ -91,7 +107,7 @@ Project owners can:
 - Define required skills
 - View project applicants
 - Manage team members
-- Assign project tasks
+- Create and manage project tasks
 - Monitor team contributions
 
 ---
@@ -102,6 +118,7 @@ Project owners can:
 
 - React.js
 - React Router
+- Recharts
 - JavaScript
 - CSS
 
@@ -119,7 +136,9 @@ Project owners can:
 
 - Git
 - GitHub
-- Vercel
+- Vercel (frontend)
+- Render (backend)
+- Jest and Supertest
 
 ---
 
@@ -206,47 +225,97 @@ Although SkillSync provides several features for student collaboration and team 
 - Advanced AI-based recommendation or skill-matching is not currently implemented.
 - Real-time chat or messaging is not currently available.
 - Video conferencing and online meeting features are not included.
-- Advanced project analytics and performance reports are not currently implemented.
+- Tasks cannot be assigned to a specific member.
+- Project analytics cannot be exported or filtered by date.
 - The notification system currently focuses on platform-related activities.
 
 ---
 
 ##  Local Installation
 
-Prerequisites
+You need Node.js 20.19 or newer, npm, Git, and a MongoDB database (version 5 or newer, local or Atlas).
 
-Make sure the following are installed:
+1. Clone the repository
 
-- Node.js
-- npm
-- MongoDB
-- Git
-
-1. Clone the Repository
-
+```bash
 git clone https://github.com/hajeramahmud/skillsync.git
-
-2. Navigate to the Project
-
 cd skillsync
+```
 
-3. Setup Frontend
+2. Start the backend
 
-cd frontend
-npm install
-npm run dev
-
-The frontend will run on the local development server.
-
-4. Setup Backend
-
-Open another terminal:
-
+```bash
 cd backend
 npm install
-node server.js
+cp .env.example .env
+```
 
-The backend server will start using the configured port.
+Set `JWT_SECRET` in `.env`, and `MONGO_URI` if you are not using a local database. Then:
+
+```bash
+npm run seed   # optional: adds the demo accounts
+npm run dev    # http://localhost:5000
+```
+
+3. Start the frontend in another terminal
+
+```bash
+cd frontend
+npm install
+npm run dev    # http://localhost:5173
+```
+
+4. Run the backend tests
+
+```bash
+cd backend
+npm test
+```
+
+The first run downloads a temporary MongoDB, so it takes a few minutes.
+
+---
+
+## Demo Accounts
+
+`npm run seed` creates these accounts and one demo project in the database set by `MONGO_URI`. Running it again resets them and leaves all other data alone.
+
+| Role | Email | Password |
+|---|---|---|
+| Project owner | demo.owner@example.com | `SkillSync#Demo1` |
+| Team member | demo.member@example.com | `SkillSync#Demo1` |
+| Applicant | demo.applicant@example.com | `SkillSync#Demo1` |
+
+These passwords are public. Never reuse them for a real account.
+
+---
+
+## Analytics API
+
+`GET /api/projects/:id/analytics` requires a login token and is limited to the project's owner and members.
+
+```json
+{
+  "projectId": "…",
+  "summary": { "total": 10, "todo": 1, "inProgress": 2, "done": 7, "completionRate": 70 },
+  "velocity": {
+    "averagePerWeek": 0.9,
+    "weeksCounted": 8,
+    "weekly": [{ "weekStart": "2026-12-14", "completed": 1 }]
+  },
+  "contributions": [
+    { "userId": "…", "name": "Demo Member", "role": "member", "created": 4, "completed": 4, "share": 57.1 }
+  ],
+  "unattributedCompleted": 0
+}
+```
+
+| Status | Meaning |
+|---|---|
+| 400 | Invalid project ID |
+| 401 | Missing, invalid or expired token |
+| 403 | Not the owner or a member |
+| 404 | Project not found |
 
 ---
 
@@ -259,6 +328,8 @@ skillsync/
 │   ├── controllers/
 │   ├── models/
 │   ├── routes/
+│   ├── scripts/        # demo data
+│   ├── tests/
 │   └── server.js
 │
 ├── frontend/
@@ -269,6 +340,7 @@ skillsync/
 │   └── ...
 │
 ├── docs/
+│   └── SMOKE_TEST.md
 │
 ├── package.json
 ├── package-lock.json
@@ -277,10 +349,37 @@ skillsync/
 ---
 
 
-##  Live Demo
+##  Deployment
 
-Live Website:
-skillsync-lac-nu.vercel.app
+| Part | Host | URL |
+|---|---|---|
+| Frontend | Vercel | https://skillsync-skill-sync2.vercel.app |
+| Backend | Render | https://skillsync-backend-esw0.onrender.com |
+
+https://skillsync-lac-nu.vercel.app serves the same frontend.
+
+| Variable | Set on | Value |
+|---|---|---|
+| `VITE_API_URL` | Vercel | The backend URL, without a trailing slash |
+| `MONGO_URI` | Render | MongoDB connection string |
+| `JWT_SECRET` | Render | A long random string |
+
+**The backend sleeps when idle.** The first visit can take 20 seconds or more to load data. The site shows a "server is waking up" message when a request takes longer than 4 seconds.
+
+Deploy the backend before the frontend, then work through the [smoke-test checklist](docs/SMOKE_TEST.md).
+
+---
+
+## Team Contributions
+
+Based on the repository's commit history.
+
+| Member | Main contributions |
+|---|---|
+| Hajera | Backend setup, core frontend pages, skill-based recommendation API, automated tests, SEO, production deployment |
+| Jarin Tahsin Trina | Skill-based project matching, application management, talent discovery, project search and filters, UI redesign |
+| Afroz256 | Task board, notifications, skill endorsements, leaderboard fixes, profile pictures, team contribution section, README |
+
 ---
 
 
