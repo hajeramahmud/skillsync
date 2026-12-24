@@ -44,21 +44,8 @@ const getProject = async (req, res) => {
   res.json(project);
 };
 
+// Ownership is checked by requireProjectOwner in the routes
 const updateProject = async (req, res) => {
-  const project = await Project.findById(req.params.id);
-
-  if (!project) {
-    return res.status(404).json({
-      message: "Project not found"
-    });
-  }
-
-  if (project.owner.toString() !== req.user._id.toString()) {
-    return res.status(403).json({
-      message: "Not allowed"
-    });
-  }
-
   const updated = await Project.findByIdAndUpdate(
     req.params.id,
     req.body,
@@ -69,21 +56,7 @@ const updateProject = async (req, res) => {
 };
 
 const deleteProject = async (req, res) => {
-  const project = await Project.findById(req.params.id);
-
-  if (!project) {
-    return res.status(404).json({
-      message: "Project not found"
-    });
-  }
-
-  if (project.owner.toString() !== req.user._id.toString()) {
-    return res.status(403).json({
-      message: "Not allowed"
-    });
-  }
-
-  await project.deleteOne();
+  await req.project.deleteOne();
 
   res.json({
     message: "Project deleted"

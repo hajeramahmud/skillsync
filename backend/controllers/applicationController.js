@@ -13,11 +13,8 @@ const applyToProject = async (req, res) => {
   res.status(201).json(application);
 };
 
+// Ownership is checked by requireProjectOwner in the routes
 const getApplications = async (req, res) => {
-  const project = await Project.findById(req.params.id);
-  if (!project) return res.status(404).json({ message: "Project not found" });
-  if (project.owner.toString() !== req.user._id.toString()) return res.status(403).json({ message: "Not allowed" });
-
   const applications = await Application.find({ project: req.params.id }).populate("applicant", "name email skills");
   res.json(applications);
 };

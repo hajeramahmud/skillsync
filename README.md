@@ -139,7 +139,9 @@ Project owners can:
 - GitHub
 - Vercel (frontend)
 - Render (backend)
-- Jest and Supertest
+- Jest and Supertest (backend tests)
+- Vitest and React Testing Library (frontend tests)
+- GitHub Actions
 
 ---
 
@@ -265,14 +267,14 @@ npm install
 npm run dev    # http://localhost:5173
 ```
 
-4. Run the backend tests
+4. Run the tests
 
 ```bash
-cd backend
-npm test
+cd backend && npm test
+cd ../frontend && npm test
 ```
 
-The first run downloads a temporary MongoDB, so it takes a few minutes.
+The first backend run downloads a temporary MongoDB, so it takes a few minutes. See the [latest test results](docs/TEST_RESULTS.md).
 
 ---
 
@@ -352,7 +354,8 @@ skillsync/
 │   └── ...
 │
 ├── docs/
-│   └── SMOKE_TEST.md
+│   ├── SMOKE_TEST.md
+│   └── TEST_RESULTS.md
 │
 ├── package.json
 ├── package-lock.json

@@ -12,6 +12,7 @@ const {
 } = require("../controllers/projectController");
 
 const { protect } = require("../middleware/authMiddleware");
+const { requireProjectOwner } = require("../middleware/projectOwner");
 
 router.get("/", getAllProjects);
 
@@ -25,7 +26,7 @@ router.get(
 router.get("/:id", getProject);
 
 router.post("/", protect, createProject);
-router.put("/:id", protect, updateProject);
-router.delete("/:id", protect, deleteProject);
+router.put("/:id", protect, requireProjectOwner, updateProject);
+router.delete("/:id", protect, requireProjectOwner, deleteProject);
 
 module.exports = router;

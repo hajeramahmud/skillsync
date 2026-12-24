@@ -2,8 +2,12 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+
 const register = async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password } = req.body || {};
+  if (![name, email, password].every(isText))
+    return res.status(400).json({ message: "Name, email and password are required" });
 
   const userExists = await User.findOne({ email });
   if (userExists) return res.status(400).json({ message: "Email already used" });
@@ -17,7 +21,9 @@ const register = async (req, res) => {
 };
 
 const login = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
+  if (![email, password].every(isText))
+    return res.status(400).json({ message: "Email and password are required" });
 
   const user = await User.findOne({ email });
   if (!user) return res.status(400).json({ message: "Invalid email or password" });

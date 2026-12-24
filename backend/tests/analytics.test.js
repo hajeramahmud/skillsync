@@ -1,47 +1,22 @@
 // Runs the real aggregation pipelines against an in-memory MongoDB.
-// The first run downloads a MongoDB binary, hence the long setup timeout.
-const express = require("express");
-const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const request = require("supertest");
-const { MongoMemoryServer } = require("mongodb-memory-server-core");
 
 const Project = require("../models/Project");
 const Task = require("../models/Task");
 const User = require("../models/User");
 const { seedDemo } = require("../scripts/seed");
+const { app, auth, useTestDatabase } = require("./helpers/testApp");
 
-process.env.JWT_SECRET = "test-secret";
-
-const app = express();
-app.use(express.json());
-app.use("/api/projects", require("../routes/analyticsRoutes"));
-app.use("/api/tasks", require("../routes/taskRoutes").taskRouter);
-app.use("/api/users", require("../routes/userRoutes"));
+useTestDatabase();
 
 const DAY = 24 * 60 * 60 * 1000;
-const auth = (user) => `Bearer ${jwt.sign({ id: user._id }, process.env.JWT_SECRET)}`;
 const analytics = (id, user) =>
   request(app).get(`/api/projects/${id}/analytics`).set("Authorization", auth(user));
 
-let mongod, owner, member, idle, outsider, project;
-
-beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
-  // Jest cannot run the import("os") the MongoDB driver uses by default
-  await mongoose.connect(mongod.getUri(), {
-    runtimeAdapters: { os: require("os") },
-    serverSelectionTimeoutMS: 5000,
-  });
-}, 300000);
-
-afterAll(async () => {
-  await mongoose.disconnect();
-  await mongod?.stop();
-});
+let owner, member, idle, outsider, project;
 
 beforeEach(async () => {
-  await mongoose.connection.dropDatabase();
   [owner, member, idle, outsider] = await User.create(
     ["Owner", "Member", "Idle", "Outsider"].map((name) => ({
       name,
