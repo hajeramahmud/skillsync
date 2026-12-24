@@ -37,6 +37,7 @@ SkillSync brings team formation, project collaboration, task management, notific
 - Find suitable teammates
 - Form teams for different projects
 - View team members and their contributions
+- Project owners see suggested teammates, ranked by how well their skills match the project
 
 ##  Project Management
 
@@ -221,8 +222,7 @@ SkillSync addresses this problem by providing a platform where students can show
 
 Although SkillSync provides several features for student collaboration and team formation, the current version has some limitations:
 
-- Skill matching is currently based on the skills provided by users.
-- Advanced AI-based recommendation or skill-matching is not currently implemented.
+- Skill matching compares skill names (Jaccard similarity), so different names for the same skill, such as "React" and "React.js", do not match.
 - Real-time chat or messaging is not currently available.
 - Video conferencing and online meeting features are not included.
 - Tasks cannot be assigned to a specific member.
@@ -287,6 +287,18 @@ The first run downloads a temporary MongoDB, so it takes a few minutes.
 | Applicant | demo.applicant@example.com | `SkillSync#Demo1` |
 
 These passwords are public. Never reuse them for a real account.
+
+---
+
+## Recommendation API
+
+`GET /api/projects/:id/recommendations` requires a login token. A MongoDB aggregation finds users who share at least one required skill, leaving out the owner and current members. Each one is then scored with Jaccard similarity:
+
+```text
+score = skills in common / all different skills across the project and the student
+```
+
+For a project needing React, Node.js and MongoDB, a student with exactly those skills scores 100%, and a student with those plus Go scores 75%.
 
 ---
 

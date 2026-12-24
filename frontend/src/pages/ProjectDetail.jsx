@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import axios from "axios";
 import { colors, shadow } from "../theme";
 import Spinner from "../components/Spinner";
+import SuggestedTeammates from "../components/SuggestedTeammates";
 
 // Loaded on demand: the charting library is only needed by project members
 const ProjectAnalytics = lazy(() => import("../components/ProjectAnalytics"));
@@ -96,6 +97,9 @@ function ProjectDetail() {
   if (loading) return <Spinner label="Loading..." />;
   if (!project) return <p style={styles.loading}>Project not found.</p>;
 
+  const isProjectOwner =
+    Boolean(currentUserId) && (project.owner?._id || project.owner) === currentUserId;
+
   const tasksByStatus = STATUSES.reduce((acc, s) => {
     acc[s] = tasks.filter((t) => t.status === s);
     return acc;
@@ -141,6 +145,8 @@ function ProjectDetail() {
           </div>
         )}
       </div>
+
+      {isProjectOwner && <SuggestedTeammates projectId={id} />}
 
       {canAccess ? (
         <>
