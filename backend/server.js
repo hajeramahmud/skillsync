@@ -9,6 +9,7 @@ const projectRoutes = require("./routes/projectRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const { projectRouter: taskProjectRoutes, taskRouter: taskRoutes } = require("./routes/taskRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
 const statsRoutes = require("./routes/statsRoutes");
 
 dotenv.config();
@@ -25,6 +26,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/projects", applicationRoutes);
 app.use("/api/projects", taskProjectRoutes);
+app.use("/api/projects", analyticsRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/stats", statsRoutes);

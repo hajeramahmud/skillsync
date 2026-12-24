@@ -1,8 +1,11 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import axios from "axios";
 import { colors, shadow } from "../theme";
 import Spinner from "../components/Spinner";
+
+// Loaded on demand: the charting library is only needed by project members
+const ProjectAnalytics = lazy(() => import("../components/ProjectAnalytics"));
 
 const STATUSES = ["todo", "inprogress", "done"];
 const STATUS_LABELS = { todo: "To Do", inprogress: "In Progress", done: "Done" };
@@ -228,6 +231,13 @@ function ProjectDetail() {
               </div>
             ))}
           </div>
+
+          <Suspense fallback={<Spinner label="Loading analytics..." />}>
+            <ProjectAnalytics
+              projectId={id}
+              version={tasks.map((t) => t._id + t.status).join()}
+            />
+          </Suspense>
         </>
       ) : (
         <div style={styles.lockedBox}>

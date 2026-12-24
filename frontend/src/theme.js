@@ -21,6 +21,12 @@ export const colors = {
   dangerMuted: "rgba(248, 113, 113, 0.15)",
 };
 
+// Checked for colour-blind separation and contrast on colors.surface
+export const chartColors = {
+  completed: "#6d78f0",
+  created: "#0fa3b8",
+};
+
 export const radius = { sm: "6px", md: "10px", lg: "14px", pill: "999px" };
 
 export const shadow = {

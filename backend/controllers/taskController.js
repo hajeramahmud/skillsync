@@ -52,8 +52,18 @@ const updateTaskStatus = async (req, res) => {
   if (!isMemberOrOwner(project, req.user._id))
     return res.status(403).json({ message: "Not authorized" });
 
+  // Record who finished the task and when, for project analytics
+  if (status === "done" && task.status !== "done") {
+    task.completedAt = new Date();
+    task.completedBy = req.user._id;
+  } else if (status !== "done") {
+    task.completedAt = null;
+    task.completedBy = null;
+  }
+
   task.status = status;
   await task.save();
+  await task.populate("createdBy", "name");
   res.json(task);
 };
 
