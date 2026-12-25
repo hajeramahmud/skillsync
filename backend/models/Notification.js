@@ -1,9 +1,37 @@
+
 const mongoose = require("mongoose");
 
-const notificationSchema = new mongoose.Schema({
-  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-  message: { type: String, required: true },
-  read: { type: Boolean, default: false },
-}, { timestamps: true });
+const notificationSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    },
+
+    message: {
+      type: String,
+      required: true
+    },
+
+    type: {
+      type: String,
+      enum: ["general", "direct-message"],
+      default: "general"
+    },
+
+    senderId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null
+    },
+
+    read: {
+      type: Boolean,
+      default: false
+    }
+  },
+  { timestamps: true }
+);
 
 module.exports = mongoose.model("Notification", notificationSchema);

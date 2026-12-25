@@ -1,6 +1,9 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import WakeNotice from "./components/WakeNotice";
+import DirectChat from "./components/DirectChat";
+
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -19,6 +22,7 @@ function App() {
   return (
     <BrowserRouter>
       <Navbar />
+
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -33,7 +37,11 @@ function App() {
         <Route path="/edit-profile" element={<EditProfile />} />
         <Route path="/manage-applications" element={<ManageApplications />} />
         <Route path="/users/:userId" element={<UserProfile />} />
+
+        {/* Direct Messaging */}
+        <Route path="/messages/:userId" element={<DirectChat />} />
       </Routes>
+
       <WakeNotice />
     </BrowserRouter>
   );

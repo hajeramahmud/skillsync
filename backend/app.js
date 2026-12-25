@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 
@@ -6,9 +7,15 @@ const userRoutes = require("./routes/userRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
-const { projectRouter: taskProjectRoutes, taskRouter: taskRoutes } = require("./routes/taskRoutes");
+const {
+  projectRouter: taskProjectRoutes,
+  taskRouter: taskRoutes
+} = require("./routes/taskRoutes");
 const analyticsRoutes = require("./routes/analyticsRoutes");
 const statsRoutes = require("./routes/statsRoutes");
+
+// Chat routes
+const chatRoutes = require("./routes/chatRoutes");
 
 const app = express();
 
@@ -24,6 +31,9 @@ app.use("/api/projects", analyticsRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/stats", statsRoutes);
+
+// Chat API
+app.use("/api/chat", chatRoutes);
 
 app.get("/", (req, res) => {
   res.send("SkillSync API Running...");
