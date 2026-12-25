@@ -73,7 +73,7 @@ function ProjectChat({ projectId }) {
         );
 
         if (active) {
-          setMessages(response.data);
+          setMessages(Array.isArray(response.data) ? response.data : []);
         }
       } catch (err) {
         if (active) {
@@ -121,7 +121,7 @@ function ProjectChat({ projectId }) {
   }, [projectId, token]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({
+    bottomRef.current?.scrollIntoView?.({
       behavior: "smooth"
     });
   }, [messages]);
